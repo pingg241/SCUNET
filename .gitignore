@@ -1,0 +1,30 @@
+# Rust / Tauri build output
+src-tauri/target/
+cli-linux/target/
+
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local diagnostics and captures
+*.pcap
+*.pcapng
+*.cap
+*.log
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Tauri generated schemas
+src-tauri/gen/schemas/

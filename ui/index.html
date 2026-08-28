@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>川大网络认证</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 状态区 -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="title-group">
+          <h1>校园网</h1>
+          <span class="acct" id="acct-display"></span>
+        </div>
+        <span class="uptime" id="uptime"></span>
+      </div>
+      <div class="hero-status">
+        <span class="lamp" id="lamp"></span>
+        <span class="status-text" id="status-text">未连接</span>
+      </div>
+    </header>
+
+    <!-- 组件横幅 -->
+    <div id="npcap-banner" class="notice hidden">
+      <span id="npcap-detail"></span>
+      <span class="notice-actions">
+        <button id="btn-install-npcap" class="linkbtn">安装驱动</button>
+        <button id="btn-refresh-npcap" class="linkbtn">刷新</button>
+      </span>
+    </div>
+
+    <main class="panel">
+      <div class="field-row">
+        <div class="field grow">
+          <label for="identity">账号</label>
+          <input id="identity" type="text" placeholder="学号" autocomplete="username" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="egress">出口</label>
+          <select id="egress">
+            <option value="">校园网</option>
+            <option value="电信出口">电信</option>
+            <option value="移动出口">移动</option>
+            <option value="联通出口">联通</option>
+            <option value="internet">Internet</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <span class="input-wrap">
+          <input id="password" type="password" placeholder="统一身份认证密码" autocomplete="current-password" />
+          <button id="btn-eye" class="eye" type="button" tabindex="-1">显示</button>
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="nic">网卡</label>
+        <select id="nic"></select>
+      </div>
+
+      <div class="prefs">
+        <label class="pref"><input id="remember" type="checkbox" /><span>记住密码</span></label>
+        <label class="pref"><input id="autoconnect" type="checkbox" /><span>自动连接</span></label>
+      </div>
+
+      <div class="actions">
+        <button id="btn-connect" class="btn-main">连接</button>
+        <button id="btn-logoff" class="btn-sub">下线</button>
+      </div>
+    </main>
+
+    <section id="msg" class="msg hidden">
+      <div class="msg-head" id="msg-title"></div>
+      <div class="msg-body" id="msg-body"></div>
+    </section>
+
+    <details class="logbox">
+      <summary>日志</summary>
+      <div id="log-lines" class="log-lines"></div>
+    </details>
+
+    <footer class="foot">
+      <span id="npcap-ver"></span>
+      <span>关闭时最小化到托盘</span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

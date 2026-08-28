@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+if command -v setcap >/dev/null 2>&1 && [ -x /usr/bin/scu-auth ]; then
+  setcap cap_net_raw,cap_net_admin+ep /usr/bin/scu-auth || true
+fi
+
+exit 0
