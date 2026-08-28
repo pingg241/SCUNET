@@ -88,6 +88,19 @@ sudo setcap cap_net_raw,cap_net_admin+ep ./target/release/scu-auth-cli
 ./target/release/scu-auth-cli --connect --interface enp1s0 --user 学号 --service 电信出口
 ```
 
+## GitHub Actions 发布
+
+推送到 `main` 或提交 PR 时，Actions 会同时构建 Windows NSIS 和 Linux DEB，
+产物可从对应 workflow run 的 Artifacts 下载。
+
+推送 `v*` 标签会在两端构建成功后自动创建 GitHub Release，并附带安装包、
+DEB 和 `SHA256SUMS.txt`：
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ## 目录结构
 
 ```
