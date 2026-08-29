@@ -271,9 +271,24 @@ struct TrayState {
     status_text: String,
 }
 
+struct TrayMenuState {
+    status: tauri::menu::MenuItem<tauri::Wry>,
+    uptime: tauri::menu::MenuItem<tauri::Wry>,
+    connect: tauri::menu::MenuItem<tauri::Wry>,
+    logoff: tauri::menu::MenuItem<tauri::Wry>,
+    online_since: Mutex<Option<std::time::Instant>>,
+}
+
+fn uptime_text(seconds: u64) -> String {
+    let hours = seconds / 3600;
+    let minutes = seconds % 3600 / 60;
+    let seconds = seconds % 60;
+    format!("运行：{hours:02}:{minutes:02}:{seconds:02}")
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    use tauri::menu::{Menu, MenuItem};
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 
     tauri::Builder::default()
@@ -297,12 +312,53 @@ pub fn run() {
             set_tray_state,
         ])
         .setup(|app| {
-            // 托盘: 双击显示窗口
+            // 托盘: 状态信息 + 常用操作，双击显示窗口。
+            let status = MenuItem::with_id(app, "status", "状态：未连接", false, None::<&str>)?;
+            let uptime = MenuItem::with_id(app, "uptime", "运行：--:--:--", false, None::<&str>)?;
             let show = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
             let connect = MenuItem::with_id(app, "connect", "连接", true, None::<&str>)?;
-            let logoff = MenuItem::with_id(app, "logoff", "下线", true, None::<&str>)?;
+            let logoff = MenuItem::with_id(app, "logoff", "下线", false, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show, &connect, &logoff, &quit])?;
+            let separator1 = PredefinedMenuItem::separator(app)?;
+            let separator2 = PredefinedMenuItem::separator(app)?;
+            let separator3 = PredefinedMenuItem::separator(app)?;
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &status,
+                    &uptime,
+                    &separator1,
+                    &show,
+                    &separator2,
+                    &connect,
+                    &logoff,
+                    &separator3,
+                    &quit,
+                ],
+            )?;
+
+            app.manage(TrayMenuState {
+                status: status.clone(),
+                uptime: uptime.clone(),
+                connect: connect.clone(),
+                logoff: logoff.clone(),
+                online_since: Mutex::new(None),
+            });
+
+            let app_handle = app.handle().clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                let tray = app_handle.state::<TrayMenuState>();
+                let seconds = tray
+                    .online_since
+                    .lock()
+                    .ok()
+                    .and_then(|since| since.as_ref().map(std::time::Instant::elapsed))
+                    .map(|elapsed| elapsed.as_secs());
+                if let Some(seconds) = seconds {
+                    let _ = tray.uptime.set_text(uptime_text(seconds));
+                }
+            });
 
             let _tray = TrayIconBuilder::with_id("main")
                 .icon(app.default_window_icon().unwrap().clone())
@@ -360,7 +416,11 @@ pub fn run() {
 
 /// 前端更新托盘状态(在线/离线 → tooltip 变化)
 #[tauri::command]
-fn set_tray_state(app: AppHandle, state: TrayState) -> Result<(), String> {
+fn set_tray_state(
+    app: AppHandle,
+    menu: State<TrayMenuState>,
+    state: TrayState,
+) -> Result<(), String> {
     let tip = if state.online {
         format!("川大网络认证 · 已连接 · {}", state.status_text)
     } else {
@@ -369,6 +429,28 @@ fn set_tray_state(app: AppHandle, state: TrayState) -> Result<(), String> {
     if let Some(tray) = app.tray_by_id("main") {
         let _ = tray.set_tooltip(Some(tip));
     }
+    let status = if state.online {
+        "状态：已连接"
+    } else if state.status_text.contains("失败") || state.status_text.contains("超时") {
+        "状态：连接异常"
+    } else {
+        "状态：未连接"
+    };
+    if let Ok(mut since) = menu.online_since.lock() {
+        if state.online {
+            since.get_or_insert_with(std::time::Instant::now);
+        } else {
+            *since = None;
+        }
+    }
+    let _ = menu.status.set_text(status);
+    let _ = menu.uptime.set_text(if state.online {
+        uptime_text(0)
+    } else {
+        "运行：--:--:--".into()
+    });
+    let _ = menu.connect.set_enabled(!state.online);
+    let _ = menu.logoff.set_enabled(state.online);
     Ok(())
 }
 

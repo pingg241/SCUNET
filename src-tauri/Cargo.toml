@@ -1,6 +1,6 @@
 [package]
 name = "scu-auth"
-version = "0.1.1"
+version = "0.1.2"
 description = "四川大学校园网认证客户端(EAP-MD5, 锐捷协议兼容)"
 edition = "2021"
 
