@@ -32,7 +32,8 @@ function setStatus(kind, text) {
 }
 
 function updateTray(online, text) {
-  invoke('set_tray_state', { state: { online, statusText: text } }).catch(() => {});
+  invoke('set_tray_state', { state: { online, statusText: text } })
+    .catch((e) => log('托盘状态更新失败: ' + e));
 }
 
 function tickUptime() {

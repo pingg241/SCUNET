@@ -266,6 +266,7 @@ fn do_logoff(
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 struct TrayState {
     online: bool,
     status_text: String,
