@@ -1,6 +1,6 @@
 [package]
 name = "scu-auth"
-version = "0.1.0"
+version = "0.1.1"
 description = "四川大学校园网认证客户端(EAP-MD5, 锐捷协议兼容)"
 edition = "2021"
 
@@ -22,6 +22,9 @@ windows-sys = { version = "0.61", features = ["Win32_NetworkManagement_IpHelper"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 encoding_rs = "0.8"
+
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2.4.3"
 
 [profile.release]
 opt-level = "z"

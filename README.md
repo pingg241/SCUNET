@@ -18,6 +18,7 @@ Tauri 2 + 纯 Rust 协议栈，支持 Windows 10/11 与 Ubuntu/Debian 桌面 Lin
 - **网卡智能选择**: 物理有线优先, 自动排除无线/虚拟/蓝牙(修复官方客户端选错网卡的 bug)
 - **账号与密码安全存储**: Windows DPAPI；Linux Secret Service(GNOME Keyring/KWallet)
 - **抓包后端**: Windows 内嵌 Npcap；Linux 使用系统 libpcap
+- **单实例运行**: 重复启动会唤醒托盘中的已有窗口，不创建第二个进程实例
 - Windows 认证成功后在后台执行 `ipconfig /renew`
 
 ## Windows 运行方式
